@@ -1,0 +1,148 @@
+
+/* Global homepage styling */
+
+.home-page {
+  min-height: 100vh;
+  background: #061329;
+  color: #ffffff;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Navigation bar */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 7%;
+  background: #0B1D35;
+  border-bottom: 1px solid rgba(54, 221, 245, 0.15);
+}
+
+.navbar h2 {
+  font-size: 25px;
+  letter-spacing: 1px;
+}
+
+.navbar h2 span {
+  color: #36DDF5;
+}
+
+.nav-links {
+  display: flex;
+  gap: 35px;
+}
+
+.nav-links a {
+  color: #A9BED1;
+  text-decoration: none;
+  font-size: 15px;
+  transition: 0.3s;
+}
+
+.nav-links a:hover {
+  color: #36DDF5;
+}
+
+/* Login button */
+
+.login-button {
+  padding: 11px 25px;
+  background: transparent;
+  border: 1px solid #36DDF5;
+  color: #36DDF5;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+/* Hero section */
+
+.hero {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  padding: 60px 10%;
+  background:
+    radial-gradient(
+      circle at 80% 50%,
+      rgba(54, 221, 245, 0.13),
+      transparent 40%
+    ),
+    #061329;
+}
+
+.hero-content {
+  max-width: 750px;
+}
+
+.hero-tagline {
+  color: #55D6A0;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 25px;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 700;
+}
+
+.hero h1 span {
+  display: block;
+  color: #36DDF5;
+}
+
+.hero-description {
+  color: #A9BED1;
+  font-size: 18px;
+  line-height: 1.8;
+  margin: 25px 0 35px;
+  max-width: 600px;
+}
+
+/* Get Started button */
+
+.get-started-button {
+  padding: 15px 32px;
+  background: #36DDF5;
+  color: #061329;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.get-started-button:hover {
+  background: #55D6A0;
+  transform: translateY(-3px);
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .hero {
+    min-height: 75vh;
+    padding: 50px 7%;
+  }
+
+  .hero-description {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,130 @@
+
+.profile-page {
+  min-height: 100vh;
+  padding: 35px 7%;
+  background: #061329;
+  color: #ffffff;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Header */
+
+.profile-header {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.profile-header h1 {
+  font-size: 32px;
+  color: #ffffff;
+}
+
+.profile-header h1 span {
+  color: #36DDF5;
+}
+
+.profile-header p {
+  color: #A9BED1;
+}
+
+/* Main content */
+
+.profile-content {
+  max-width: 1150px;
+  margin: auto;
+  text-align: center;
+}
+
+.profile-content h2 {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.profile-subtitle {
+  color: #A9BED1;
+  margin-bottom: 40px;
+}
+
+/* Profile cards */
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.profile-card {
+  padding: 30px 20px;
+  background: #0B1D35;
+  color: #ffffff;
+  border: 1px solid rgba(54, 221, 245, 0.18);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: center;
+  transition: 0.3s ease;
+}
+
+.profile-card:hover {
+  transform: translateY(-6px);
+  border-color: #36DDF5;
+  box-shadow: 0 8px 25px rgba(54, 221, 245, 0.12);
+}
+
+.profile-card.selected {
+  border: 2px solid #55D6A0;
+  background: #102b3d;
+}
+
+.profile-icon {
+  display: block;
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.profile-card h3 {
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.profile-card p {
+  color: #A9BED1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Selection message */
+
+.profile-selection-message {
+  margin: 35px auto 0;
+  max-width: 600px;
+  padding: 22px;
+  background: #0B1D35;
+  border: 1px solid #55D6A0;
+  border-radius: 12px;
+}
+
+.profile-selection-message h3 {
+  color: #55D6A0;
+}
+
+.profile-selection-message p {
+  color: #A9BED1;
+}
+
+/* Responsive design */
+
+@media (max-width: 850px) {
+  .profile-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-content h2 {
+    font-size: 28px;
+  }
+}
