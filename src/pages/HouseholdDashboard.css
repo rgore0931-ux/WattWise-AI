@@ -1,0 +1,682 @@
+
+/* =========================================
+   WATTWISE AI - HOUSEHOLD DASHBOARD
+   Premium Dark Navy + Emerald Theme
+========================================= */
+
+.household-dashboard {
+  --hh-bg: #061329;
+  --hh-panel: #0b1d35;
+  --hh-panel-light: #102b43;
+  --hh-green: #55d6a0;
+  --hh-cyan: #36ddf5;
+  --hh-white: #ffffff;
+  --hh-muted: #a9bed1;
+
+  min-height: 100vh;
+  display: flex;
+  background: var(--hh-bg);
+  color: var(--hh-white);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+/* SIDEBAR */
+
+.household-sidebar {
+  width: 255px;
+  min-width: 255px;
+  min-height: 100vh;
+  background: #08182d;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding: 27px 17px;
+  display: flex;
+  flex-direction: column;
+}
+
+.household-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 30px;
+}
+
+.household-brand-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #55d6a0, #20a77d);
+  display: grid;
+  place-items: center;
+  color: #061329;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.household-brand h2 {
+  font-size: 19px;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.household-brand h2 span {
+  color: var(--hh-green);
+}
+
+.household-brand small,
+.household-profile small {
+  display: block;
+  color: var(--hh-muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.household-profile {
+  background: #10263d;
+  padding: 14px 11px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 32px;
+}
+
+.household-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #36ddf5, #55d6a0);
+  color: #061329;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+.household-profile strong {
+  font-size: 12px;
+}
+
+.household-menu-title {
+  color: #71899f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding-left: 10px;
+  margin-bottom: 12px;
+}
+
+.household-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.household-nav button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #a9bed1;
+  padding: 13px 12px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: 0.2s;
+}
+
+.household-nav button span {
+  font-size: 18px;
+  width: 22px;
+  color: var(--hh-green);
+}
+
+.household-nav button:hover,
+.household-nav button.active {
+  background: linear-gradient(90deg, rgba(85,214,160,0.17), rgba(85,214,160,0.04));
+  color: var(--hh-green);
+}
+
+.household-home-btn {
+  margin-top: auto;
+  padding: 13px;
+  background: #10263d;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 9px;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+/* MAIN CONTENT */
+
+.household-main {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 35px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.household-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 27px;
+  gap: 15px;
+}
+
+.household-header p,
+.household-welcome p {
+  color: var(--hh-green);
+  font-size: 10px;
+  letter-spacing: 1.7px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.household-header h1 {
+  font-size: 28px;
+  margin: 0 0 5px;
+}
+
+.household-header > div:first-child > span {
+  color: var(--hh-muted);
+  font-size: 12px;
+}
+
+.household-header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.household-status {
+  color: var(--hh-green);
+  background: rgba(85,214,160,0.1);
+  padding: 9px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+/* WELCOME BANNER */
+
+.household-welcome {
+  min-height: 175px;
+  background: linear-gradient(110deg, #10364a, #0c2940 65%, #124637);
+  border: 1px solid rgba(85,214,160,0.2);
+  border-radius: 17px;
+  padding: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 23px;
+  overflow: hidden;
+}
+
+.household-welcome h2 {
+  font-size: clamp(21px, 2.5vw, 29px);
+  margin: 0 0 12px;
+}
+
+.household-welcome span {
+  color: #b6ccda;
+  font-size: 12px;
+}
+
+.household-welcome-icon {
+  font-size: 95px;
+  color: rgba(85,214,160,0.3);
+  padding: 0 25px;
+}
+
+/* STAT CARDS */
+
+.household-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 23px;
+}
+
+.household-stat-card,
+.household-panel {
+  background: var(--hh-panel);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  padding: 21px;
+}
+
+.household-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.household-stat-card::after {
+  content: '';
+  position: absolute;
+  width: 75px;
+  height: 75px;
+  right: -35px;
+  bottom: -40px;
+  border-radius: 50%;
+  background: rgba(85,214,160,0.09);
+}
+
+.household-stat-card > span {
+  color: var(--hh-muted);
+  font-size: 11px;
+}
+
+.household-stat-card h2 {
+  color: var(--hh-green);
+  font-size: 27px;
+  margin: 16px 0 7px;
+}
+
+.household-stat-card h2 small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.household-stat-card p {
+  color: #7891a7;
+  font-size: 10px;
+  margin: 0;
+}
+
+/* CONTENT GRID */
+
+.household-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.household-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.household-panel h3,
+.household-panel-heading h3 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+
+.household-panel-heading p {
+  color: var(--hh-muted);
+  font-size: 10px;
+  margin: 0;
+}
+
+.household-tag,
+.household-ai-icon {
+  color: var(--hh-green);
+  background: rgba(85,214,160,0.1);
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.household-energy-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.household-energy-circle {
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  border: 9px solid #1c755d;
+  box-shadow: 0 0 0 7px rgba(85,214,160,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.household-energy-circle strong {
+  font-size: 29px;
+  color: var(--hh-green);
+}
+
+.household-energy-circle span {
+  font-size: 10px;
+  color: var(--hh-muted);
+}
+
+.household-energy-details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.household-energy-details p {
+  color: var(--hh-muted);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.household-energy-details p span {
+  width: 8px;
+  height: 8px;
+  background: var(--hh-green);
+  border-radius: 50%;
+}
+
+.household-energy-details strong {
+  color: white;
+  margin-left: auto;
+}
+
+.household-insight {
+  background: #102b43;
+  border-left: 3px solid var(--hh-green);
+  padding: 14px;
+  border-radius: 7px;
+  margin-bottom: 12px;
+}
+
+.household-insight strong {
+  font-size: 12px;
+  color: var(--hh-green);
+}
+
+.household-insight p {
+  color: var(--hh-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+
+/* APPLIANCE ROWS */
+
+.household-bottom-panel {
+  margin-bottom: 20px;
+}
+
+.household-panel-heading > button,
+.household-panel-heading button {
+  background: rgba(85,214,160,0.12);
+  border: 1px solid rgba(85,214,160,0.25);
+  color: var(--hh-green);
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.household-appliance-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 1fr auto;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.household-appliance-row:last-child {
+  border-bottom: none;
+}
+
+.household-appliance-row strong {
+  font-size: 11px;
+}
+
+.household-appliance-row span {
+  color: var(--hh-cyan);
+  font-size: 11px;
+}
+
+.household-appliance-row small {
+  display: block;
+  color: var(--hh-muted);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.household-delete-btn {
+  border: 1px solid rgba(255,100,100,0.3);
+  background: rgba(255,100,100,0.08);
+  color: #ff8989;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+/* FORMS */
+
+.household-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+  background: #10263d;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+
+.household-form label,
+.household-tariff {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--hh-muted);
+  font-size: 11px;
+}
+
+.household-form input,
+.household-form select,
+.household-tariff input {
+  width: 100%;
+  background: #07182c;
+  border: 1px solid #29445d;
+  border-radius: 8px;
+  color: white;
+  padding: 12px;
+  outline: none;
+  font-size: 12px;
+}
+
+.household-form input:focus,
+.household-form select:focus,
+.household-tariff input:focus {
+  border-color: var(--hh-green);
+}
+
+.household-form button[type="submit"] {
+  align-self: end;
+  background: var(--hh-green);
+  color: #061329;
+  border: none;
+  border-radius: 8px;
+  padding: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ANALYTICS AND FORECAST */
+
+.household-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.household-analytics-grid div {
+  background: #102b43;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.household-analytics-grid span,
+.household-analytics-grid strong {
+  display: block;
+}
+
+.household-analytics-grid span {
+  color: var(--hh-muted);
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.household-analytics-grid strong {
+  color: var(--hh-green);
+  font-size: 18px;
+}
+
+.household-tariff {
+  max-width: 320px;
+  margin: 25px 0;
+}
+
+.household-forecast-total {
+  background: linear-gradient(110deg, #103b42, #10334a);
+  border: 1px solid rgba(85,214,160,0.2);
+  border-radius: 12px;
+  padding: 25px;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.household-forecast-total span {
+  color: var(--hh-muted);
+  font-size: 12px;
+}
+
+.household-forecast-total strong {
+  color: var(--hh-green);
+  font-size: 32px;
+}
+
+.household-forecast-total small {
+  color: var(--hh-muted);
+  font-size: 11px;
+}
+
+.household-note {
+  color: #8299ac;
+  font-size: 10px;
+  line-height: 1.6;
+  margin-top: 17px;
+}
+
+/* FOOTER */
+
+.household-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #71899f;
+  font-size: 10px;
+  padding: 20px 0;
+}
+
+.household-footer span {
+  text-align: right;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .household-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .household-main {
+    padding: 25px 20px;
+  }
+}
+
+@media (max-width: 800px) {
+  .household-sidebar {
+    width: 210px;
+    min-width: 210px;
+  }
+
+  .household-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .household-appliance-row {
+    grid-template-columns: 1fr 0.7fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .household-dashboard {
+    flex-direction: column;
+  }
+
+  .household-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 17px;
+  }
+
+  .household-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .household-home-btn {
+    margin-top: 18px;
+  }
+
+  .household-main {
+    padding: 20px 13px;
+  }
+
+  .household-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .household-stat-card {
+    padding: 14px;
+  }
+
+  .household-stat-card h2 {
+    font-size: 21px;
+  }
+
+  .household-welcome {
+    padding: 20px;
+  }
+
+  .household-welcome-icon {
+    display: none;
+  }
+
+  .household-form {
+    grid-template-columns: 1fr;
+  }
+
+  .household-analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .household-footer {
+    flex-direction: column;
+  }
+
+  .household-footer span {
+    text-align: left;
+  }
+}
