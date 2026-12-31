@@ -1,18 +1,33 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { validateApplianceWattage } from '../utils/applianceValidation'
 import './HouseholdDashboard.css'
 
 function HouseholdDashboard() {
   const [activeSection, setActiveSection] = useState('Overview')
 
-  const [appliances, setAppliances] = useState([
+  const initialAppliances = [
     { id: 1, name: 'Air Conditioner', category: 'Cooling', watts: 1500, hours: 6, quantity: 1 },
     { id: 2, name: 'Refrigerator', category: 'Kitchen', watts: 250, hours: 12, quantity: 1 },
     { id: 3, name: 'Ceiling Fan', category: 'Cooling', watts: 75, hours: 10, quantity: 3 },
     { id: 4, name: 'LED Lights', category: 'Lighting', watts: 12, hours: 6, quantity: 5 },
-  ])
+  ]
 
-  const [tariff, setTariff] = useState(8)
+  const [appliances, setAppliances] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem('ww-household-appliances') || 'null'
+      ) ?? initialAppliances
+    } catch {
+      return initialAppliances
+    }
+  })
+
+  const [tariff, setTariff] = useState(() => {
+    const saved = localStorage.getItem('ww-household-tariff')
+    return saved === null ? 8 : Math.max(0, Number(saved) || 0)
+  })
+
   const [newAppliance, setNewAppliance] = useState({
     name: '',
     category: 'Other',
@@ -22,9 +37,27 @@ function HouseholdDashboard() {
   })
 
   const [showForm, setShowForm] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [wattageWarning, setWattageWarning] = useState(null)
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'ww-household-appliances',
+        JSON.stringify(appliances)
+      )
+      localStorage.setItem('ww-household-tariff', String(tariff))
+    } catch {
+      console.warn(
+        'Browser storage is unavailable; household changes will last only for this session.'
+      )
+    }
+  }, [appliances, tariff])
+
+  // Calculate household energy consumption
   const dailyUnits = appliances.reduce(
-    (total, item) => total + (item.watts * item.hours * item.quantity) / 1000,
+    (total, item) =>
+      total + (item.watts * item.hours * item.quantity) / 1000,
     0
   )
 
@@ -41,15 +74,8 @@ function HouseholdDashboard() {
     'Smart Recommendations',
   ]
 
-  function addAppliance(event) {
-    event.preventDefault()
-
-    if (!newAppliance.name.trim() || Number(newAppliance.watts) <= 0 ||
-        Number(newAppliance.hours) <= 0 || Number(newAppliance.quantity) <= 0) {
-      alert('Please enter valid appliance details.')
-      return
-    }
-
+  // Save appliance after validation or user confirmation
+  function saveAppliance() {
     setAppliances([
       ...appliances,
       {
@@ -60,6 +86,9 @@ function HouseholdDashboard() {
         quantity: Number(newAppliance.quantity),
       },
     ])
+
+    setFormError('')
+    setWattageWarning(null)
 
     setNewAppliance({
       name: '',
@@ -72,8 +101,67 @@ function HouseholdDashboard() {
     setShowForm(false)
   }
 
+  // Validate appliance before adding it
+  function addAppliance(event) {
+    event.preventDefault()
+
+    if (
+      !newAppliance.name.trim() ||
+      !Number.isFinite(Number(newAppliance.watts)) ||
+      Number(newAppliance.watts) <= 0 ||
+      !Number.isFinite(Number(newAppliance.hours)) ||
+      Number(newAppliance.hours) <= 0 ||
+      Number(newAppliance.hours) > 24 ||
+      !Number.isFinite(Number(newAppliance.quantity)) ||
+      Number(newAppliance.quantity) < 1
+    ) {
+      setFormError(
+        'Enter an appliance name, positive power, up to 24 hours per day, and a quantity of at least 1.'
+      )
+      setWattageWarning(null)
+      return
+    }
+
+    // Call the common WattWise AI validation utility
+    const result = validateApplianceWattage({
+      applianceName: newAppliance.name,
+      wattage: newAppliance.watts,
+    })
+
+    if (result.status === 'invalid') {
+      setFormError(result.message)
+      setWattageWarning(null)
+      return
+    }
+
+    // Ask the user to review unusual or unknown wattage
+    if (
+      result.status === 'warning' ||
+      result.status === 'needs_review'
+    ) {
+      setWattageWarning(result)
+      setFormError('')
+      return
+    }
+
+    // Save when the wattage is within the estimated range
+    saveAppliance()
+  }
+
+  // Remove an appliance
   function removeAppliance(id) {
     setAppliances(appliances.filter((item) => item.id !== id))
+  }
+
+  // Update appliance form fields
+  function updateNewAppliance(field, value) {
+    setNewAppliance({
+      ...newAppliance,
+      [field]: value,
+    })
+
+    setFormError('')
+    setWattageWarning(null)
   }
 
   return (
@@ -117,7 +205,10 @@ function HouseholdDashboard() {
           ))}
         </nav>
 
-        <button className="household-home-btn" onClick={() => window.location.href = '/'}>
+        <button
+          className="household-home-btn"
+          onClick={() => window.location.href = '/'}
+        >
           ← Back to Home
         </button>
       </aside>
@@ -129,19 +220,23 @@ function HouseholdDashboard() {
             <h1>{activeSection}</h1>
             <span>Your home energy intelligence centre</span>
           </div>
+
           <div className="household-header-right">
             <span className="household-status">● Demo Data</span>
             <div className="household-avatar">H</div>
           </div>
         </header>
 
+        {/* OVERVIEW SECTION */}
         {activeSection === 'Overview' && (
           <>
             <section className="household-welcome">
               <div>
                 <p>SMART ENERGY. SMARTER HOME.</p>
                 <h2>Welcome to Your Household Dashboard</h2>
-                <span>Understand your energy usage and discover ways to save.</span>
+                <span>
+                  Understand your energy usage and discover ways to save.
+                </span>
               </div>
               <div className="household-welcome-icon">⌂</div>
             </section>
@@ -187,10 +282,20 @@ function HouseholdDashboard() {
                     <strong>{monthlyUnits.toFixed(0)}</strong>
                     <span>kWh / month</span>
                   </div>
+
                   <div className="household-energy-details">
-                    <p><span></span> Daily <strong>{dailyUnits.toFixed(2)} kWh</strong></p>
-                    <p><span></span> Monthly <strong>{monthlyUnits.toFixed(1)} kWh</strong></p>
-                    <p><span></span> Yearly <strong>{yearlyUnits.toFixed(0)} kWh</strong></p>
+                    <p>
+                      <span></span> Daily
+                      <strong>{dailyUnits.toFixed(2)} kWh</strong>
+                    </p>
+                    <p>
+                      <span></span> Monthly
+                      <strong>{monthlyUnits.toFixed(1)} kWh</strong>
+                    </p>
+                    <p>
+                      <span></span> Yearly
+                      <strong>{yearlyUnits.toFixed(0)} kWh</strong>
+                    </p>
                   </div>
                 </div>
               </article>
@@ -206,11 +311,18 @@ function HouseholdDashboard() {
 
                 <div className="household-insight">
                   <strong>⚡ Energy saving opportunity</strong>
-                  <p>Review your AC usage hours and temperature settings to identify possible savings.</p>
+                  <p>
+                    Review your AC usage hours and temperature settings
+                    to identify possible savings.
+                  </p>
                 </div>
+
                 <div className="household-insight">
                   <strong>♧ Appliance efficiency</strong>
-                  <p>Check appliance wattage and operating hours for a more accurate estimate.</p>
+                  <p>
+                    Check appliance wattage and operating hours for a
+                    more accurate estimate.
+                  </p>
                 </div>
               </article>
             </section>
@@ -221,7 +333,9 @@ function HouseholdDashboard() {
                   <h3>Quick Appliance Overview</h3>
                   <p>Your registered household appliances</p>
                 </div>
-                <button onClick={() => setActiveSection('Appliances')}>View All →</button>
+                <button onClick={() => setActiveSection('Appliances')}>
+                  View All →
+                </button>
               </div>
 
               {appliances.slice(0, 4).map((item) => (
@@ -231,13 +345,18 @@ function HouseholdDashboard() {
                     <small>{item.category}</small>
                   </div>
                   <span>{item.watts} W</span>
-                  <strong>{((item.watts * item.hours * item.quantity) / 1000).toFixed(2)} kWh/day</strong>
+                  <strong>
+                    {(
+                      (item.watts * item.hours * item.quantity) / 1000
+                    ).toFixed(2)} kWh/day
+                  </strong>
                 </div>
               ))}
             </section>
           </>
         )}
 
+        {/* APPLIANCES SECTION */}
         {activeSection === 'Appliances' && (
           <section className="household-panel">
             <div className="household-panel-heading">
@@ -245,26 +364,74 @@ function HouseholdDashboard() {
                 <h3>Appliance Management</h3>
                 <p>Add and manage your household appliances.</p>
               </div>
-              <button onClick={() => setShowForm(!showForm)}>
+
+              <button
+                onClick={() => {
+                  setShowForm(!showForm)
+                  setFormError('')
+                  setWattageWarning(null)
+                }}
+              >
                 {showForm ? 'Cancel' : '+ Add Appliance'}
               </button>
             </div>
 
             {showForm && (
               <form className="household-form" onSubmit={addAppliance}>
-                <label>Appliance Name
+                {formError && (
+                  <p className="household-form-error" role="alert">
+                    {formError}
+                  </p>
+                )}
+
+                {/* WATTAGE WARNING */}
+                {wattageWarning && (
+                  <div className="household-form-error" role="alert">
+                    <strong>⚠ Wattage Verification</strong>
+
+                    <p>{wattageWarning.message}</p>
+
+                    {wattageWarning.range && (
+                      <p>
+                        Expected range: {wattageWarning.range.min} W –
+                        {wattageWarning.range.max} W
+                      </p>
+                    )}
+
+                    <p>Source: {wattageWarning.source}</p>
+
+                    <button type="button" onClick={saveAppliance}>
+                      Confirm and Save Anyway
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setWattageWarning(null)}
+                    >
+                      Go Back and Correct
+                    </button>
+                  </div>
+                )}
+
+                <label>
+                  Appliance Name
                   <input
                     value={newAppliance.name}
-                    onChange={(e) => setNewAppliance({ ...newAppliance, name: e.target.value })}
+                    onChange={(e) =>
+                      updateNewAppliance('name', e.target.value)
+                    }
                     placeholder="e.g. Washing Machine"
                     required
                   />
                 </label>
 
-                <label>Category
+                <label>
+                  Category
                   <select
                     value={newAppliance.category}
-                    onChange={(e) => setNewAppliance({ ...newAppliance, category: e.target.value })}
+                    onChange={(e) =>
+                      updateNewAppliance('category', e.target.value)
+                    }
                   >
                     <option>Other</option>
                     <option>Cooling</option>
@@ -275,23 +442,45 @@ function HouseholdDashboard() {
                   </select>
                 </label>
 
-                <label>Power (Watts)
-                  <input type="number" min="1" value={newAppliance.watts}
-                    onChange={(e) => setNewAppliance({ ...newAppliance, watts: e.target.value })}
-                    required />
+                <label>
+                  Power (Watts)
+                  <input
+                    type="number"
+                    min="1"
+                    value={newAppliance.watts}
+                    onChange={(e) =>
+                      updateNewAppliance('watts', e.target.value)
+                    }
+                    required
+                  />
                 </label>
 
-                <label>Hours per day
-                  <input type="number" min="0.1" max="24" step="0.1"
+                <label>
+                  Hours per day
+                  <input
+                    type="number"
+                    min="0.1"
+                    max="24"
+                    step="0.1"
                     value={newAppliance.hours}
-                    onChange={(e) => setNewAppliance({ ...newAppliance, hours: e.target.value })}
-                    required />
+                    onChange={(e) =>
+                      updateNewAppliance('hours', e.target.value)
+                    }
+                    required
+                  />
                 </label>
 
-                <label>Quantity
-                  <input type="number" min="1" value={newAppliance.quantity}
-                    onChange={(e) => setNewAppliance({ ...newAppliance, quantity: e.target.value })}
-                    required />
+                <label>
+                  Quantity
+                  <input
+                    type="number"
+                    min="1"
+                    value={newAppliance.quantity}
+                    onChange={(e) =>
+                      updateNewAppliance('quantity', e.target.value)
+                    }
+                    required
+                  />
                 </label>
 
                 <button type="submit">Save Appliance</button>
@@ -303,70 +492,136 @@ function HouseholdDashboard() {
                 <div className="household-appliance-row" key={item.id}>
                   <div>
                     <strong>{item.name}</strong>
-                    <small>{item.category} · {item.quantity} unit(s)</small>
+                    <small>
+                      {item.category} · {item.quantity} unit(s)
+                    </small>
                   </div>
+
                   <span>{item.watts} W</span>
-                  <strong>{((item.watts * item.hours * item.quantity) / 1000).toFixed(2)} kWh/day</strong>
-                  <button className="household-delete-btn" onClick={() => removeAppliance(item.id)}>
+
+                  <strong>
+                    {(
+                      (item.watts * item.hours * item.quantity) / 1000
+                    ).toFixed(2)} kWh/day
+                  </strong>
+
+                  <button
+                    className="household-delete-btn"
+                    onClick={() => removeAppliance(item.id)}
+                  >
                     Remove
                   </button>
                 </div>
               ))}
-              {appliances.length === 0 && <p>No appliances added yet.</p>}
+
+              {appliances.length === 0 && (
+                <p>No appliances added yet.</p>
+              )}
             </div>
           </section>
         )}
 
+        {/* ENERGY ANALYTICS SECTION */}
         {activeSection === 'Energy Analytics' && (
           <section className="household-panel">
             <h3>Energy Analytics</h3>
-            <p>Estimated energy consumption from your registered appliances.</p>
+            <p>
+              Estimated energy consumption from your registered appliances.
+            </p>
+
             <div className="household-analytics-grid">
-              <div><span>Daily</span><strong>{dailyUnits.toFixed(2)} kWh</strong></div>
-              <div><span>Monthly</span><strong>{monthlyUnits.toFixed(1)} kWh</strong></div>
-              <div><span>Yearly</span><strong>{yearlyUnits.toFixed(0)} kWh</strong></div>
+              <div>
+                <span>Daily</span>
+                <strong>{dailyUnits.toFixed(2)} kWh</strong>
+              </div>
+              <div>
+                <span>Monthly</span>
+                <strong>{monthlyUnits.toFixed(1)} kWh</strong>
+              </div>
+              <div>
+                <span>Yearly</span>
+                <strong>{yearlyUnits.toFixed(0)} kWh</strong>
+              </div>
             </div>
-            <p className="household-note">These are estimates, not live meter readings.</p>
+
+            <p className="household-note">
+              These are estimates, not live meter readings.
+            </p>
           </section>
         )}
 
+        {/* BILL FORECAST SECTION */}
         {activeSection === 'Bill Forecast' && (
           <section className="household-panel">
             <h3>Electricity Bill Forecast</h3>
-            <p>Adjust your assumed electricity rate to estimate your bill.</p>
+            <p>
+              Adjust your assumed electricity rate to estimate your bill.
+            </p>
+
             <label className="household-tariff">
               Electricity rate (₹ per kWh)
-              <input type="number" min="0" step="0.1" value={tariff}
-                onChange={(e) => setTariff(Math.max(0, Number(e.target.value)))} />
+              <input
+                type="number"
+                min="0"
+                step="0.1"
+                value={tariff}
+                onChange={(e) =>
+                  setTariff(Math.max(0, Number(e.target.value)))
+                }
+              />
             </label>
+
             <div className="household-forecast-total">
               <span>Estimated monthly bill</span>
               <strong>₹{estimatedBill.toFixed(2)}</strong>
-              <small>{monthlyUnits.toFixed(1)} kWh × ₹{tariff}/unit</small>
+              <small>
+                {monthlyUnits.toFixed(1)} kWh × ₹{tariff}/unit
+              </small>
             </div>
-            <p className="household-note">Actual bills may vary due to tariff slabs, fixed charges, taxes and other fees.</p>
+
+            <p className="household-note">
+              Actual bills may vary due to tariff slabs, fixed charges,
+              taxes and other fees.
+            </p>
           </section>
         )}
 
+        {/* AI INSIGHTS SECTION */}
         {activeSection === 'AI Insights' && (
           <section className="household-panel">
             <h3>AI Energy Insights</h3>
-            <p>Demo insights based on the appliance details entered in this dashboard.</p>
+            <p>
+              Demo insights based on the appliance details entered in
+              this dashboard.
+            </p>
+
             <div className="household-insight">
               <strong>⚡ Review high-power appliances</strong>
-              <p>Your AC has a higher wattage than many household appliances. Check its actual rated power and usage.</p>
+              <p>
+                Your AC has a higher wattage than many household appliances.
+                Check its actual rated power and usage.
+              </p>
             </div>
+
             <div className="household-insight">
               <strong>♧ Improve data accuracy</strong>
-              <p>Enter the wattage shown on each appliance label for better estimates.</p>
+              <p>
+                Enter the wattage shown on each appliance label for
+                better estimates.
+              </p>
             </div>
-            <p className="household-note">This is a rule-based demonstration, not a connected AI model yet.</p>
+
+            <p className="household-note">
+              This is a rule-based demonstration, not a connected AI model yet.
+            </p>
           </section>
         )}
 
+        {/* SMART RECOMMENDATIONS SECTION */}
         {activeSection === 'Smart Recommendations' && (
           <section className="household-panel">
             <h3>Smart Energy Recommendations</h3>
+
             {[
               'Switch off lights and fans when rooms are not in use.',
               'Use energy-efficient LED lighting.',

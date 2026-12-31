@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
+import { validateApplianceWattage } from '../utils/applianceValidation'
 import './StudentDashboard.css'
 
 function StudentDashboard() {
@@ -12,11 +13,17 @@ function StudentDashboard() {
       return []
     }
   })
+
   const [showAddForm, setShowAddForm] = useState(false)
+  const [wattageWarning, setWattageWarning] = useState(null)
+  const [pendingDevice, setPendingDevice] = useState(null)
+  const [formError, setFormError] = useState('')
+
   const [tariff, setTariff] = useState(() => {
     const savedTariff = Number(localStorage.getItem('wattwise-tariff'))
     return savedTariff > 0 ? savedTariff : 8
   })
+
   const [assistantMessage, setAssistantMessage] = useState('')
   const [assistantChat, setAssistantChat] = useState([])
 
@@ -137,8 +144,11 @@ function StudentDashboard() {
     localStorage.setItem('wattwise-tariff', String(tariff))
   }, [tariff])
 
+  // Estimate wattage when the user does not know the device wattage.
   const estimateDeviceWattage = (device) => {
-    const description = `${device.name} ${device.model} ${device.category}`.toLowerCase()
+    const description =
+      `${device.name} ${device.model} ${device.category}`.toLowerCase()
+
     const estimates = [
       { words: ['air conditioner', 'ac', 'cooler'], watts: 1500 },
       { words: ['refrigerator', 'fridge'], watts: 150 },
@@ -164,9 +174,11 @@ function StudentDashboard() {
     if (match) return match.watts
     if (device.category === 'Entertainment') return 100
     if (device.category === 'Study Equipment') return 50
+
     return 40
   }
 
+  // Calculate daily and monthly energy consumption.
   const energySummary = useMemo(() => {
     const calculableDevices = devices.filter(
       (device) => device.wattage > 0 && device.usageHours > 0
@@ -174,9 +186,11 @@ function StudentDashboard() {
 
     const dailyKWh = calculableDevices.reduce(
       (total, device) =>
-        total + (device.wattage * device.quantity * device.usageHours) / 1000,
+        total +
+        (device.wattage * device.quantity * device.usageHours) / 1000,
       0
     )
+
     const monthlyKWh = dailyKWh * 30
     const monthlyCost = monthlyKWh * tariff
 
@@ -186,7 +200,9 @@ function StudentDashboard() {
       monthlyKWh,
       monthlyCost,
       missingUsageCount: devices.filter(
-        (device) => device.wattage > 0 && (!device.usageHours || device.usageHours <= 0)
+        (device) =>
+          device.wattage > 0 &&
+          (!device.usageHours || device.usageHours <= 0)
       ).length
     }
   }, [devices, tariff])
@@ -198,52 +214,14 @@ function StudentDashboard() {
       ...previous,
       [name]: value
     }))
+
+    setFormError('')
+    setWattageWarning(null)
+    setPendingDevice(null)
   }
 
-  const handleAddDevice = (event) => {
-    event.preventDefault()
-
-    const quantity = Number(formData.quantity)
-    const usageHours = formData.usageHours
-      ? Number(formData.usageHours)
-      : null
-    const manualWattage = Number(formData.wattage)
-
-    if (!formData.name.trim()) return
-    if (quantity < 1) return
-    if (!usageHours || usageHours <= 0 || usageHours > 24) return
-    if (
-      formData.wattageMethod === 'manual' &&
-      (!Number.isFinite(manualWattage) || manualWattage <= 0)
-    ) return
-
-    const shouldEstimate = formData.wattageMethod === 'estimate'
-    const estimatedWattage = shouldEstimate
-      ? estimateDeviceWattage({
-          name: formData.name,
-          model: formData.model,
-          category: formData.category
-        })
-      : null
-
-    const newDevice = {
-      id: Date.now(),
-      name: formData.name.trim(),
-      category: formData.category,
-      quantity,
-      model: formData.model.trim(),
-      capacity: formData.capacity.trim(),
-      location: formData.location.trim(),
-      wattage: shouldEstimate ? estimatedWattage : manualWattage,
-      usageHours,
-      wattageStatus:
-        formData.wattageMethod === 'manual'
-          ? 'manual'
-          : 'estimated'
-    }
-
-    setDevices((previous) => [...previous, newDevice])
-
+  // Reset the add-device form.
+  const resetDeviceForm = () => {
     setFormData({
       name: '',
       category: 'Study Equipment',
@@ -256,7 +234,107 @@ function StudentDashboard() {
       wattageMethod: 'manual'
     })
 
+    setWattageWarning(null)
+    setPendingDevice(null)
+    setFormError('')
     setShowAddForm(false)
+  }
+
+  // Save a device after the user confirms a warning.
+  const savePendingDevice = () => {
+    if (!pendingDevice) return
+
+    setDevices((previous) => [...previous, pendingDevice])
+    resetDeviceForm()
+  }
+
+  // Validate the device and its wattage before saving.
+  const handleAddDevice = (event) => {
+    event.preventDefault()
+
+    const quantity = Number(formData.quantity)
+    const usageHours = Number(formData.usageHours)
+    const manualWattage = Number(formData.wattage)
+
+    if (!formData.name.trim()) {
+      setFormError('Please enter a device name.')
+      return
+    }
+
+    if (!Number.isFinite(quantity) || quantity < 1) {
+      setFormError('Quantity must be at least 1.')
+      return
+    }
+
+    if (
+      !Number.isFinite(usageHours) ||
+      usageHours <= 0 ||
+      usageHours > 24
+    ) {
+      setFormError(
+        'Daily usage must be greater than 0 and no more than 24 hours.'
+      )
+      return
+    }
+
+    if (
+      formData.wattageMethod === 'manual' &&
+      (!Number.isFinite(manualWattage) || manualWattage <= 0)
+    ) {
+      setFormError('Please enter a valid wattage greater than 0.')
+      return
+    }
+
+    const shouldEstimate = formData.wattageMethod === 'estimate'
+
+    const finalWattage = shouldEstimate
+      ? estimateDeviceWattage({
+          name: formData.name,
+          model: formData.model,
+          category: formData.category
+        })
+      : manualWattage
+
+    const newDevice = {
+      id: Date.now(),
+      name: formData.name.trim(),
+      category: formData.category,
+      quantity,
+      model: formData.model.trim(),
+      capacity: formData.capacity.trim(),
+      location: formData.location.trim(),
+      wattage: finalWattage,
+      usageHours,
+      wattageStatus: shouldEstimate ? 'estimated' : 'manual'
+    }
+
+    // Check both manually entered and estimated wattage values.
+    const validation = validateApplianceWattage({
+      applianceName: formData.name,
+      wattage: finalWattage
+    })
+
+    if (validation.status === 'invalid') {
+      setFormError(
+        validation.message || 'Please check the wattage value.'
+      )
+      return
+    }
+
+    // Ask for confirmation if the wattage is unusual or unknown.
+    if (
+      validation.status === 'warning' ||
+      validation.status === 'needs_review'
+    ) {
+      setPendingDevice(newDevice)
+      setWattageWarning(validation)
+      setFormError('')
+      return
+    }
+
+    // Save directly when the wattage is within the estimated range.
+    setDevices((previous) => [...previous, newDevice])
+    resetDeviceForm()
   }
 
   const handleDeleteDevice = (deviceId) => {
@@ -267,6 +345,7 @@ function StudentDashboard() {
 
   const handleUpdateDevice = (deviceId, field, value) => {
     const numericValue = Number(value)
+
     setDevices((previous) =>
       previous.map((device) =>
         device.id === deviceId
@@ -286,6 +365,7 @@ function StudentDashboard() {
     )
   }
 
+  // Student AI assistant demonstration.
   const handleAssistantSubmit = (event) => {
     event.preventDefault()
 
@@ -294,6 +374,7 @@ function StudentDashboard() {
 
     let response
     const lowerQuestion = question.toLowerCase()
+
     const deviceConsumers = devices
       .filter((device) => device.wattage > 0 && device.usageHours > 0)
       .map((device) => ({
@@ -306,10 +387,10 @@ function StudentDashboard() {
     if (devices.length === 0) {
       response =
         language === 'mr'
-          ? 'सुरुवात करण्यासाठी उपकरण जोडा. वॅटेज आणि रोजचे वापराचे तास भरल्यास मी अचूक ऊर्जा अंदाज देऊ शकतो.'
+          ? 'सुरुवात करण्यासाठी उपकरण जोडा. वॅटेज आणि रोजचे वापराचे तास भरल्यास मी ऊर्जा अंदाज देऊ शकतो.'
           : language === 'hi'
-            ? 'शुरू करने के लिए एक उपकरण जोड़ें। वाट और दैनिक उपयोग घंटे भरने पर मैं सटीक ऊर्जा अनुमान दे सकता हूं।'
-            : 'Add a device first. When wattage and daily usage hours are provided, I can calculate accurate energy usage.'
+            ? 'शुरू करने के लिए एक उपकरण जोड़ें। वाट और दैनिक उपयोग घंटे भरने पर मैं ऊर्जा अनुमान दे सकता हूं।'
+            : 'Add a device first. When wattage and daily usage hours are provided, I can calculate energy usage.'
     } else if (
       lowerQuestion.includes('cost') ||
       lowerQuestion.includes('bill') ||
@@ -330,9 +411,10 @@ function StudentDashboard() {
       lowerQuestion.includes('सबसे')
     ) {
       const topConsumer = deviceConsumers[0]
+
       response = topConsumer
         ? language === 'mr'
-          ? `${topConsumer.name} सर्वाधिक उर्जा वापरणारे उपकरण आहे — सुमारे ${topConsumer.dailyKWh.toFixed(2)} kWh रोज.`
+          ? `${topConsumer.name} सर्वाधिक ऊर्जा वापरणारे उपकरण आहे — सुमारे ${topConsumer.dailyKWh.toFixed(2)} kWh रोज.`
           : language === 'hi'
             ? `${topConsumer.name} सबसे अधिक ऊर्जा उपयोग करने वाला उपकरण है — लगभग ${topConsumer.dailyKWh.toFixed(2)} kWh प्रति दिन।`
             : `${topConsumer.name} is your highest-use device, consuming about ${topConsumer.dailyKWh.toFixed(2)} kWh per day.`
@@ -364,12 +446,12 @@ function StudentDashboard() {
       { role: 'user', text: question },
       { role: 'assistant', text: response }
     ])
+
     setAssistantMessage('')
   }
 
   return (
     <div className="student-dashboard">
-
       <aside className="student-sidebar">
         <h2>WattWise <span>AI</span></h2>
 
@@ -387,7 +469,6 @@ function StudentDashboard() {
       </aside>
 
       <main className="student-main">
-
         <header className="student-header">
           <div>
             <h1>{t.welcome}</h1>
@@ -406,7 +487,6 @@ function StudentDashboard() {
         </header>
 
         {/* LIVE ENERGY STATISTICS */}
-
         <section className="student-stats" id="overview">
           <div className="student-stat-card">
             <span>🔌</span>
@@ -414,6 +494,7 @@ function StudentDashboard() {
             <h2>{devices.length}</h2>
             <small>Added devices</small>
           </div>
+
           <div className="student-stat-card">
             <span>⚡</span>
             <p>Daily Consumption</p>
@@ -424,12 +505,14 @@ function StudentDashboard() {
                 : 'Based on saved device usage'}
             </small>
           </div>
+
           <div className="student-stat-card">
             <span>📊</span>
             <p>Monthly Consumption</p>
             <h2>{energySummary.monthlyKWh.toFixed(2)} kWh</h2>
             <small>30-day estimate</small>
           </div>
+
           <div className="student-stat-card">
             <span>₹</span>
             <p>Estimated Monthly Bill</p>
@@ -453,13 +536,18 @@ function StudentDashboard() {
         </section>
 
         {/* MY DEVICES */}
-
         <section className="student-section" id="devices">
-
           <div className="student-section-heading">
             <h2>{t.devices}</h2>
 
-            <button onClick={() => setShowAddForm(!showAddForm)}>
+            <button
+              onClick={() => {
+                setShowAddForm((previous) => !previous)
+                setWattageWarning(null)
+                setPendingDevice(null)
+                setFormError('')
+              }}
+            >
               {t.add}
             </button>
           </div>
@@ -469,8 +557,49 @@ function StudentDashboard() {
               className="add-device-form"
               onSubmit={handleAddDevice}
             >
-
               <h2>{t.add}</h2>
+
+              {formError && (
+                <p className="device-pending" role="alert">
+                  {formError}
+                </p>
+              )}
+
+              {/* WATTAGE VALIDATION WARNING */}
+              {wattageWarning && (
+                <div className="estimate-notice" role="alert">
+                  <strong>⚠ Wattage check</strong>
+                  <p>{wattageWarning.message}</p>
+
+                  {wattageWarning.range && (
+                    <p>
+                      Suggested range: {wattageWarning.range.min} W –{' '}
+                      {wattageWarning.range.max} W
+                    </p>
+                  )}
+
+                  {wattageWarning.source && (
+                    <small>Reference: {wattageWarning.source}</small>
+                  )}
+
+                  <div className="device-form-buttons">
+                    <button type="button" onClick={savePendingDevice}>
+                      Confirm and Save Anyway
+                    </button>
+
+                    <button
+                      type="button"
+                      className="cancel-device-button"
+                      onClick={() => {
+                        setWattageWarning(null)
+                        setPendingDevice(null)
+                      }}
+                    >
+                      Go Back and Correct
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <label>{t.name}</label>
               <input
@@ -592,24 +721,20 @@ function StudentDashboard() {
               </div>
 
               <div className="device-form-buttons">
-                <button type="submit">
-                  {t.save}
-                </button>
+                <button type="submit">{t.save}</button>
 
                 <button
                   type="button"
                   className="cancel-device-button"
-                  onClick={() => setShowAddForm(false)}
+                  onClick={resetDeviceForm}
                 >
                   {t.cancel}
                 </button>
               </div>
-
             </form>
           )}
 
           <div className="student-device-grid">
-
             {devices.length === 0 ? (
               <div className="empty-device-message">
                 <span>🔌</span>
@@ -619,9 +744,7 @@ function StudentDashboard() {
             ) : (
               devices.map((device) => (
                 <div className="student-device-card" key={device.id}>
-
                   <span>🔌</span>
-
                   <h3>{device.name}</h3>
 
                   <p>Quantity: {device.quantity}</p>
@@ -629,12 +752,11 @@ function StudentDashboard() {
                   {device.wattage !== null ? (
                     <p className="device-wattage">
                       {device.wattage} W
-                      {device.wattageStatus === 'estimated' && ' (AI estimate)'}
+                      {device.wattageStatus === 'estimated' &&
+                        ' (AI estimate)'}
                     </p>
                   ) : (
-                    <p className="device-pending">
-                      {t.pending}
-                    </p>
+                    <p className="device-pending">{t.pending}</p>
                   )}
 
                   <div className="device-calculation-fields">
@@ -654,6 +776,7 @@ function StudentDashboard() {
                         }
                       />
                     </label>
+
                     <label>
                       Hours/day
                       <input
@@ -680,7 +803,8 @@ function StudentDashboard() {
                           device.usageHours *
                           device.wattage) /
                         1000
-                      ).toFixed(2)} kWh/day
+                      ).toFixed(2)}{' '}
+                      kWh/day
                     </p>
                   ) : (
                     <p className="device-pending">
@@ -697,22 +821,19 @@ function StudentDashboard() {
                   >
                     {t.delete}
                   </button>
-
                 </div>
               ))
             )}
-
           </div>
         </section>
 
         {/* AI ASSISTANT AND ENERGY TIPS */}
-
         <section className="student-bottom-grid">
-
           <div className="student-info-card" id="assistant">
             <span>🤖</span>
             <h2>{t.assistant}</h2>
             <p>{t.assistantText}</p>
+
             <div className="assistant-chat" aria-live="polite">
               {assistantChat.map((message, index) => (
                 <div
@@ -723,11 +844,17 @@ function StudentDashboard() {
                 </div>
               ))}
             </div>
-            <form className="assistant-form" onSubmit={handleAssistantSubmit}>
+
+            <form
+              className="assistant-form"
+              onSubmit={handleAssistantSubmit}
+            >
               <input
                 type="text"
                 value={assistantMessage}
-                onChange={(event) => setAssistantMessage(event.target.value)}
+                onChange={(event) =>
+                  setAssistantMessage(event.target.value)
+                }
                 placeholder={
                   language === 'mr'
                     ? 'उदा. माझे मासिक बिल किती?'
@@ -736,6 +863,7 @@ function StudentDashboard() {
                       : 'Ask: What is my monthly bill?'
                 }
               />
+
               <button type="submit">Send</button>
             </form>
           </div>
@@ -745,13 +873,11 @@ function StudentDashboard() {
             <h2>{t.suggestions}</h2>
             <p>{t.tipsText}</p>
           </div>
-
         </section>
 
         <footer className="student-footer">
           WattWise AI | Your Personal Energy Intelligence Platform
         </footer>
-
       </main>
     </div>
   )

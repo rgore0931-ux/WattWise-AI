@@ -39,6 +39,10 @@
   line-height: 1.6;
 }
 
+.login-demo-note { display:block; margin:12px 0; padding:10px 12px; border-left:3px solid #36DDF5; border-radius:5px; background:rgba(54,221,245,.06); color:#A9BED1; font-size:11px; line-height:1.55; text-align:left; }
+.login-tabs button[aria-pressed='true'] { background:rgba(54,221,245,.13); color:#36DDF5; }
+.login-form button:disabled { opacity:.55; cursor:not-allowed; }
+
 /* Back to Home */
 
 .back-home-button {

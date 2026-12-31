@@ -46,30 +46,44 @@ function ProfileSelection() {
     {
       name: 'Other',
       icon: '⚡',
-      description: 'Choose another category or a future user type.'
+      description: 'Manage energy consumption for any other user category.'
     }
   ]
+
+  const dashboardRoutes = {
+    Student: '/student-dashboard',
+    Farmer: '/farmer-dashboard',
+    Household: '/household-dashboard',
+    Business: '/business-dashboard',
+    Organization: '/organization-dashboard',
+    Hospital: '/hospital-dashboard',
+    Government: '/government-verification',
+    Other: '/other-dashboard'
+  }
 
   const handleProfileClick = (profileName) => {
     setSelectedProfile(profileName)
 
-    if (profileName === 'Student') {
-      navigate('/student-dashboard')
-    } else if (profileName === 'Farmer') {
-      navigate('/farmer-dashboard')
-    } else if (profileName === 'Household') {
-      navigate('/household-dashboard')
+    const route = dashboardRoutes[profileName]
+
+    if (route) {
+      navigate(route)
     }
   }
 
   return (
     <div className="profile-page">
+
       <header className="profile-header">
-        <h1>WattWise <span>AI</span></h1>
+        <h1>
+          WattWise <span>AI</span>
+        </h1>
+
         <p>Your Personal Energy Intelligence Platform</p>
       </header>
 
       <section className="profile-content">
+
         <h2>Choose Your Profile</h2>
 
         <p className="profile-subtitle">
@@ -77,6 +91,7 @@ function ProfileSelection() {
         </p>
 
         <div className="profile-grid">
+
           {profiles.map((profile) => (
             <button
               key={profile.name}
@@ -85,30 +100,18 @@ function ProfileSelection() {
               }`}
               onClick={() => handleProfileClick(profile.name)}
             >
-              <span className="profile-icon">{profile.icon}</span>
+              <span className="profile-icon">
+                {profile.icon}
+              </span>
+
               <h3>{profile.name}</h3>
+
               <p>{profile.description}</p>
             </button>
           ))}
+
         </div>
 
-        {selectedProfile &&
-          !['Student', 'Farmer', 'Household'].includes(selectedProfile) && (
-            <div className="profile-selection-message">
-              <h3>{selectedProfile} profile selected</h3>
-
-              {selectedProfile === 'Government' ? (
-                <p>
-                  Government access requires official verification
-                  and administrator approval.
-                </p>
-              ) : (
-                <p>
-                  Your {selectedProfile} dashboard will be prepared.
-                </p>
-              )}
-            </div>
-          )}
       </section>
     </div>
   )

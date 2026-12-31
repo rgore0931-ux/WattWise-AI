@@ -1,11 +1,21 @@
 
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import './Register.css'
 
 function Register() {
+  const [message, setMessage] = useState('')
+
   const handleRegister = (event) => {
     event.preventDefault()
-    alert('Registration form is ready. Account creation will be connected to the backend later.')
+    const form = event.currentTarget
+    const password = form.elements.password.value
+    const confirmPassword = form.elements.confirmPassword.value
+    if (password !== confirmPassword) {
+      setMessage('The passwords do not match.')
+      return
+    }
+    setMessage('The details are valid for this demo, but no account was created because account services are not connected.')
   }
 
   return (
@@ -21,7 +31,7 @@ function Register() {
         <h2>Create Your Account</h2>
 
         <p className="register-description">
-          Join WattWise AI and start managing your energy smarter.
+          Preview the registration flow. Do not enter a real password; account services are not connected.
         </p>
 
         <form className="register-form" onSubmit={handleRegister}>
@@ -50,6 +60,7 @@ function Register() {
           <label>Create Password</label>
           <input
             type="password"
+            name="password"
             placeholder="Create a password"
             minLength="8"
             required
@@ -58,6 +69,7 @@ function Register() {
           <label>Confirm Password</label>
           <input
             type="password"
+            name="confirmPassword"
             placeholder="Confirm your password"
             minLength="8"
             required
@@ -69,8 +81,10 @@ function Register() {
           </label>
 
           <button type="submit">
-            Create Account
+            Check Details
           </button>
+
+          {message && <p className="register-message" role="status">{message}</p>}
 
         </form>
 

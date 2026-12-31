@@ -123,6 +123,49 @@
   transform: translateY(-3px);
 }
 
+.home-info-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 80px 7%;
+  scroll-margin-top: 18px;
+}
+
+.home-section-label {
+  margin: 0 0 10px;
+  color: #55d6a0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.home-info-section > h2 {
+  max-width: 700px;
+  margin: 0 0 18px;
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.2;
+}
+
+.home-info-section > p:not(.home-section-label) {
+  max-width: 760px;
+  color: #a9bed1;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.home-features { max-width: none; background: #0b1d35; }
+.home-features > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
+.home-feature-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin-top: 28px; }
+.home-feature-grid article { padding: 21px; border: 1px solid rgba(85,214,160,.15); border-radius: 12px; background: #102a40; }
+.home-feature-grid article > span { color: #55d6a0; font-size: 22px; }
+.home-feature-grid h3 { margin: 14px 0 8px; font-size: 16px; }
+.home-feature-grid p { margin: 0; color: #a9bed1; font-size: 12px; line-height: 1.7; }
+.home-how ol { display: grid; gap: 12px; padding: 0; margin: 25px 0; list-style: none; counter-reset: steps; }
+.home-how li { display: grid; grid-template-columns: 28px 180px minmax(0,1fr); align-items: start; gap: 12px; counter-increment: steps; color: #a9bed1; font-size: 13px; line-height: 1.6; }
+.home-how li::before { content: counter(steps); display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; color: #061329; background: #55d6a0; font-weight: 700; }
+.home-how li strong { color: #fff; }
+.home-how li span { color: #a9bed1; }
+.home-demo-note { padding: 13px 15px; border-left: 3px solid #36ddf5; background: rgba(54,221,245,.06); font-size: 11px !important; }
+
 /* Mobile responsive design */
 
 @media (max-width: 768px) {
@@ -145,4 +188,9 @@
   .hero-description {
     font-size: 16px;
   }
+
+  .home-info-section { padding: 55px 7%; }
+  .home-feature-grid { grid-template-columns: 1fr; }
+  .home-how li { grid-template-columns: 28px minmax(0,1fr); }
+  .home-how li span { grid-column: 2; }
 }

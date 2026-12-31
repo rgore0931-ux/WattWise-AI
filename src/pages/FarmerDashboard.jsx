@@ -1,19 +1,23 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './FarmerDashboard.css'
 
 function FarmerDashboard() {
+  const loadSaved = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback } catch { return fallback }
+  }
   const [activeSection, setActiveSection] = useState('Overview')
 
-  const [farm, setFarm] = useState({
+  const [farm, setFarm] = useState(() => loadSaved('ww-farmer-profile', {
     name: '',
     location: '',
     landArea: '',
     crop: ''
-  })
+  }))
 
-  const [equipment, setEquipment] = useState([])
+  const [equipment, setEquipment] = useState(() => loadSaved('ww-farmer-equipment', []))
   const [showForm, setShowForm] = useState(false)
+  const [equipmentError, setEquipmentError] = useState('')
 
   const [form, setForm] = useState({
     name: '',
@@ -31,6 +35,15 @@ function FarmerDashboard() {
       text: 'Namaste! I am your WattWise AI Farmer Assistant. Ask me about farm electricity and energy savings.'
     }
   ])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ww-farmer-profile', JSON.stringify(farm))
+      localStorage.setItem('ww-farmer-equipment', JSON.stringify(equipment))
+    } catch {
+      console.warn('Browser storage is unavailable; farmer changes will last only for this session.')
+    }
+  }, [farm, equipment])
 
   const menuItems = [
     { name: 'Overview', icon: '📊' },
@@ -83,7 +96,7 @@ function FarmerDashboard() {
       Number(form.hours) <= 0 ||
       Number(form.hours) > 24
     ) {
-      alert('Please enter valid equipment details.')
+      setEquipmentError('Enter an equipment name, positive wattage and quantity, and up to 24 operating hours.')
       return
     }
 
@@ -93,6 +106,7 @@ function FarmerDashboard() {
     }
 
     setEquipment((previous) => [...previous, newEquipment])
+    setEquipmentError('')
 
     setForm({
       name: '',
@@ -278,6 +292,7 @@ function FarmerDashboard() {
                 <button className="farmer-primary-button" type="submit">
                   Save Equipment
                 </button>
+                {equipmentError && <p className="farmer-form-error" role="alert">{equipmentError}</p>}
               </form>
             )}
 
