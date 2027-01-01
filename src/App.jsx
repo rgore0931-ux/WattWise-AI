@@ -18,72 +18,85 @@ import OtherDashboard from './pages/OtherDashboard'
 
 // Government and Admin Pages
 import GovernmentVerification from './pages/GovernmentVerification'
+import GovernmentDashboard from './pages/GovernmentDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 
 function App() {
   return (
     <Routes>
-      {/* Main Pages */}
+
+      {/* ================= MAIN PAGES ================= */}
+
       <Route path="/" element={<Home />} />
+
       <Route path="/login" element={<Login />} />
+
       <Route path="/register" element={<Register />} />
+
       <Route path="/profiles" element={<ProfileSelection />} />
 
-      {/* Student Dashboard */}
+
+      {/* ================= USER DASHBOARDS ================= */}
+
       <Route
         path="/student-dashboard"
         element={<StudentDashboard />}
       />
 
-      {/* Farmer Dashboard */}
       <Route
         path="/farmer-dashboard"
         element={<FarmerDashboard />}
       />
 
-      {/* Household Dashboard */}
       <Route
         path="/household-dashboard"
         element={<HouseholdDashboard />}
       />
 
-      {/* Business Dashboard */}
       <Route
         path="/business-dashboard"
         element={<BusinessDashboard />}
       />
 
-      {/* Organization Dashboard */}
       <Route
         path="/organization-dashboard"
         element={<OrganizationDashboard />}
       />
 
-      {/* Hospital Dashboard */}
       <Route
         path="/hospital-dashboard"
         element={<HospitalDashboard />}
       />
 
-      {/* Other User Dashboard */}
       <Route
         path="/other-dashboard"
         element={<OtherDashboard />}
       />
 
-      {/* Government Verification */}
+
+      {/* ================= GOVERNMENT PAGES ================= */}
+
       <Route
         path="/government-verification"
         element={<GovernmentVerification />}
       />
 
-      {/* Admin Approval Dashboard */}
+      <Route
+        path="/government-dashboard"
+        element={<GovernmentDashboard />}
+      />
+
+
+      {/* ================= ADMIN DASHBOARD ================= */}
+
       <Route
         path="/admin-dashboard"
         element={<AdminDashboard />}
       />
 
-      {/* Page Not Found */}
+
+      {/* ================= PAGE NOT FOUND ================= */}
+
       <Route
         path="*"
         element={
@@ -115,6 +128,7 @@ function App() {
           </main>
         }
       />
+
     </Routes>
   )
 }

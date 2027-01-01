@@ -10,10 +10,21 @@ function loadApplications() {
     const saved = JSON.parse(
       localStorage.getItem(APPLICATION_KEY) || '[]'
     )
-
     return Array.isArray(saved) ? saved : []
   } catch {
     return []
+  }
+}
+
+function saveApplications(applications) {
+  try {
+    localStorage.setItem(
+      APPLICATION_KEY,
+      JSON.stringify(applications)
+    )
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -25,19 +36,7 @@ function AdminDashboard() {
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState('')
 
-  // Save application changes to Local Storage.
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        APPLICATION_KEY,
-        JSON.stringify(applications)
-      )
-    } catch {
-      console.error('Could not save demo application changes in this browser.')
-    }
-  }, [applications])
-
-  // Refresh when another browser tab changes the applications.
+  // Listen for changes in other browser tabs.
   useEffect(() => {
     const handleStorageChange = (event) => {
       if (event.key === APPLICATION_KEY) {
@@ -52,68 +51,92 @@ function AdminDashboard() {
     }
   }, [])
 
+  // Application statistics.
   const totalApplications = applications.length
 
   const pendingApplications = applications.filter(
-    (app) => app.status === 'Pending Review'
+    app => app.status === 'Pending Review'
   ).length
 
   const approvedApplications = applications.filter(
-    (app) => app.status === 'Approved'
+    app => app.status === 'Approved'
   ).length
 
   const rejectedApplications = applications.filter(
-    (app) => app.status === 'Rejected'
+    app => app.status === 'Rejected'
   ).length
 
+  // Search and filter.
   const filteredApplications = useMemo(() => {
-    return applications.filter((app) => {
+    return applications.filter(app => {
       const matchesFilter =
-        activeFilter === 'All' || app.status === activeFilter
+        activeFilter === 'All' ||
+        app.status === activeFilter
 
-      const matchesSearch =
-        (app.reference || '')
-          .toLowerCase()
-          .includes(search.toLowerCase())
+      const reference = (
+        app.reference || app.id || ''
+      ).toLowerCase()
+
+      const matchesSearch = reference.includes(
+        search.trim().toLowerCase()
+      )
 
       return matchesFilter && matchesSearch
     })
   }, [applications, activeFilter, search])
 
+  // Approve or reject application.
   const updateStatus = (id, newStatus) => {
-    setApplications((previousApplications) =>
-      previousApplications.map((app) =>
-        app.id === id
-          ? {
-              ...app,
-              status: newStatus,
-              reviewedAt: new Date().toISOString()
-            }
-          : app
-      )
-    )
+    const updatedApplications = applications.map(app => {
+      if (app.id !== id) return app
 
-    setNotice(`Application status updated to ${newStatus}.`)
+      return {
+        ...app,
+        status: newStatus,
+        reviewedAt: new Date().toISOString()
+      }
+    })
+
+    if (!saveApplications(updatedApplications)) {
+      setNotice('Could not save the application status.')
+      return
+    }
+
+    setApplications(updatedApplications)
+
+    setNotice(
+      `Application ${id} has been ${newStatus.toLowerCase()}.`
+    )
   }
 
+  // Delete application.
   const deleteApplication = (id) => {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this demo application receipt?'
+      'Are you sure you want to delete this demo application?'
     )
 
     if (!confirmed) return
 
-    setApplications((previousApplications) =>
-      previousApplications.filter((app) => app.id !== id)
+    const updatedApplications = applications.filter(
+      app => app.id !== id
     )
 
-    setNotice('Demo application receipt deleted.')
+    if (!saveApplications(updatedApplications)) {
+      setNotice('Could not delete the application.')
+      return
+    }
+
+    setApplications(updatedApplications)
+    setNotice('Demo application deleted successfully.')
   }
 
-  const clearNotice = () => {
-    setNotice('')
+  // Refresh applications.
+  const refreshApplications = () => {
+    setApplications(loadApplications())
+    setNotice('Application list refreshed.')
   }
 
+  // Format date.
   const formatDate = (date) => {
     if (!date) return 'Not available'
 
@@ -126,18 +149,31 @@ function AdminDashboard() {
     return parsedDate.toLocaleString()
   }
 
+  const clearNotice = () => {
+    setNotice('')
+  }
+
+  // Open Government Dashboard.
+  const openGovernmentDashboard = () => {
+    navigate('/government-dashboard')
+  }
+
   return (
     <div className="admin-page">
 
-      {/* Sidebar */}
+      {/* SIDEBAR */}
       <aside className="admin-sidebar">
+
         <div className="admin-brand">
           <span>⚡</span>
-          <h2>WattWise <strong>AI</strong></h2>
+          <h2>
+            WattWise <strong>AI</strong>
+          </h2>
         </div>
 
         <div className="admin-profile">
           <div className="admin-avatar">A</div>
+
           <div>
             <h3>Demo Administrator</h3>
             <p>Demo Mode</p>
@@ -145,8 +181,11 @@ function AdminDashboard() {
         </div>
 
         <nav className="admin-navigation">
+
           <button
-            className={`admin-nav-item ${activeFilter === 'All' ? 'active' : ''}`}
+            className={`admin-nav-item ${
+              activeFilter === 'All' ? 'active' : ''
+            }`}
             onClick={() => {
               setActiveFilter('All')
               setSearch('')
@@ -157,7 +196,9 @@ function AdminDashboard() {
           </button>
 
           <button
-            className={`admin-nav-item ${activeFilter === 'Pending Review' ? 'active' : ''}`}
+            className={`admin-nav-item ${
+              activeFilter === 'Pending Review' ? 'active' : ''
+            }`}
             onClick={() => setActiveFilter('Pending Review')}
           >
             <span>◷</span>
@@ -165,7 +206,9 @@ function AdminDashboard() {
           </button>
 
           <button
-            className={`admin-nav-item ${activeFilter === 'Approved' ? 'active' : ''}`}
+            className={`admin-nav-item ${
+              activeFilter === 'Approved' ? 'active' : ''
+            }`}
             onClick={() => setActiveFilter('Approved')}
           >
             <span>✓</span>
@@ -173,17 +216,23 @@ function AdminDashboard() {
           </button>
 
           <button
-            className={`admin-nav-item ${activeFilter === 'Rejected' ? 'active' : ''}`}
+            className={`admin-nav-item ${
+              activeFilter === 'Rejected' ? 'active' : ''
+            }`}
             onClick={() => setActiveFilter('Rejected')}
           >
             <span>✕</span>
             Rejected
           </button>
+
         </nav>
 
         <div className="admin-sidebar-bottom">
           <p>WattWise AI</p>
-          <small>Understand. Optimize. Save. Sustain.</small>
+
+          <small>
+            Understand. Optimize. Save. Sustain.
+          </small>
 
           <button
             className="admin-back-button"
@@ -192,34 +241,45 @@ function AdminDashboard() {
             ← Back to Profiles
           </button>
         </div>
+
       </aside>
 
-      {/* Main Content */}
+      {/* MAIN CONTENT */}
       <main className="admin-main">
 
         <header className="admin-header">
+
           <div>
-            <span className="admin-eyebrow">ADMINISTRATION</span>
+            <span className="admin-eyebrow">
+              ADMINISTRATION
+            </span>
+
             <h1>Admin Dashboard</h1>
-            <p>Manage government demo application receipts.</p>
+
+            <p>
+              Manage Government Verification demo applications.
+            </p>
           </div>
 
           <div className="admin-mode">
             <span className="admin-mode-dot"></span>
             DEMO MODE
           </div>
+
         </header>
 
+        {/* SECURITY NOTICE */}
         <div className="admin-security-notice">
           <span>🛡️</span>
+
           <p>
-            Demo only. These records are stored in this browser and are
-            not secure or suitable for real government verification.
-            Approving a receipt does not grant government access.
+            Demonstration only. Applications and approval statuses
+            are stored in this browser. This is not secure government
+            verification and does not provide real authorization.
           </p>
         </div>
 
-        {/* Statistics */}
+        {/* STATISTICS */}
         <section className="admin-stats">
 
           <div className="admin-stat-card">
@@ -248,58 +308,69 @@ function AdminDashboard() {
 
         </section>
 
-        {/* Applications */}
+        {/* APPLICATION MANAGEMENT */}
         <section className="admin-applications">
 
           <div className="applications-heading">
+
             <div>
               <h2>Government Applications</h2>
-              <p>View and manage submitted demo receipts.</p>
+
+              <p>
+                Review and manage submitted demo applications.
+              </p>
             </div>
 
             <button
               className="refresh-button"
-              onClick={() => {
-                setApplications(loadApplications())
-                setNotice('Application list refreshed.')
-              }}
+              onClick={refreshApplications}
             >
               ↻ Refresh
             </button>
+
           </div>
 
+          {/* NOTICE */}
           {notice && (
             <div className="admin-notice" role="status">
               {notice}
-              <button onClick={clearNotice} aria-label="Close notice">
+
+              <button
+                onClick={clearNotice}
+                aria-label="Close notice"
+              >
                 ×
               </button>
             </div>
           )}
 
-          {/* Search and Filter */}
+          {/* SEARCH AND FILTER */}
           <div className="admin-toolbar">
+
             <input
               type="search"
               placeholder="Search by reference number..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={event => setSearch(event.target.value)}
             />
 
             <select
               value={activeFilter}
-              onChange={(event) => setActiveFilter(event.target.value)}
+              onChange={event => setActiveFilter(event.target.value)}
             >
               <option value="All">All Applications</option>
               <option value="Pending Review">Pending Review</option>
               <option value="Approved">Approved</option>
               <option value="Rejected">Rejected</option>
             </select>
+
           </div>
 
-          {/* Table */}
+          {/* APPLICATION TABLE */}
           <div className="admin-table-wrapper">
+
             <table className="admin-table">
+
               <thead>
                 <tr>
                   <th>Reference Number</th>
@@ -310,14 +381,22 @@ function AdminDashboard() {
               </thead>
 
               <tbody>
+
                 {filteredApplications.length > 0 ? (
-                  filteredApplications.map((app) => (
+
+                  filteredApplications.map(app => (
+
                     <tr key={app.id}>
+
                       <td>
-                        <strong>{app.reference || app.id}</strong>
+                        <strong>
+                          {app.reference || app.id}
+                        </strong>
                       </td>
 
-                      <td>{formatDate(app.submittedAt)}</td>
+                      <td>
+                        {formatDate(app.submittedAt)}
+                      </td>
 
                       <td>
                         <span
@@ -334,9 +413,12 @@ function AdminDashboard() {
                       </td>
 
                       <td>
+
                         <div className="admin-actions">
+
                           {app.status !== 'Approved' && (
                             <button
+                              type="button"
                               className="approve-button"
                               onClick={() =>
                                 updateStatus(app.id, 'Approved')
@@ -348,6 +430,7 @@ function AdminDashboard() {
 
                           {app.status !== 'Rejected' && (
                             <button
+                              type="button"
                               className="reject-button"
                               onClick={() =>
                                 updateStatus(app.id, 'Rejected')
@@ -357,53 +440,87 @@ function AdminDashboard() {
                             </button>
                           )}
 
+                          {/* NEW GOVERNMENT DASHBOARD BUTTON */}
+                          {app.status === 'Approved' && (
+                            <button
+                              type="button"
+                              className="approve-button"
+                              onClick={openGovernmentDashboard}
+                              title="Open Government Dashboard and Maps"
+                            >
+                              🗺 Open Government Dashboard
+                            </button>
+                          )}
+
                           <button
+                            type="button"
                             className="delete-button"
-                            onClick={() => deleteApplication(app.id)}
+                            onClick={() =>
+                              deleteApplication(app.id)
+                            }
                           >
                             Delete
                           </button>
+
                         </div>
+
                       </td>
+
                     </tr>
+
                   ))
+
                 ) : (
+
                   <tr>
                     <td colSpan="4" className="admin-empty">
+
                       <span>📂</span>
+
                       <h3>No applications found</h3>
+
                       <p>
-                        Submit a demo Government Verification application
-                        to see its receipt here.
+                        Submit a Government Verification demo
+                        application to see its receipt here.
                       </p>
+
                     </td>
                   </tr>
+
                 )}
+
               </tbody>
+
             </table>
+
           </div>
 
           <div className="admin-table-footer">
-            Showing {filteredApplications.length} of {totalApplications}
-            {' '}applications
+            Showing {filteredApplications.length} of{' '}
+            {totalApplications} applications
           </div>
 
         </section>
 
-        {/* Privacy Information */}
+        {/* PRIVACY INFORMATION */}
         <section className="admin-privacy-card">
+
           <span>🔐</span>
+
           <div>
             <h3>Privacy Protection</h3>
+
             <p>
-              This dashboard displays only reference numbers, submission
-              dates and demo statuses. Applicant names, emails and identity
-              documents are not stored or displayed.
+              This demonstration stores only application references,
+              submission dates and statuses. Applicant details and
+              identity documents are not stored by this dashboard.
             </p>
           </div>
+
         </section>
 
       </main>
+
     </div>
   )
 }

@@ -70,9 +70,41 @@ function HouseholdDashboard() {
     'Appliances',
     'Energy Analytics',
     'Bill Forecast',
+    'Reports & Export',
     'AI Insights',
     'Smart Recommendations',
   ]
+
+  function exportReport() {
+    const escapeCsvCell = (value) => {
+      let text = String(value ?? '')
+      if (/^[=+@\-\t\r]/.test(text)) text = `'${text}`
+      return `"${text.replaceAll('"', '""')}"`
+    }
+
+    const rows = [
+      ['WattWise AI Household Energy Report'],
+      ['Daily estimate (kWh)', dailyUnits.toFixed(2)],
+      ['Monthly estimate (kWh)', monthlyUnits.toFixed(2)],
+      ['Yearly estimate (kWh)', yearlyUnits.toFixed(2)],
+      ['Tariff (₹/kWh)', tariff],
+      ['Estimated monthly bill (₹)', estimatedBill.toFixed(2)],
+      [],
+      ['Appliance', 'Category', 'Power (W)', 'Quantity', 'Hours/day', 'Daily kWh', 'Monthly kWh', 'Estimated monthly cost (₹)'],
+      ...appliances.map((item) => {
+        const dailyUsage = item.watts * item.hours * item.quantity / 1000
+        const monthlyUsage = dailyUsage * 30
+        return [item.name, item.category, item.watts, item.quantity, item.hours, dailyUsage.toFixed(2), monthlyUsage.toFixed(2), (monthlyUsage * tariff).toFixed(2)]
+      }),
+    ]
+    const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n')
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'wattwise-household-energy-report.csv'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
 
   // Save appliance after validation or user confirmation
   function saveAppliance() {
@@ -197,6 +229,7 @@ function HouseholdDashboard() {
                 Appliances: '▦',
                 'Energy Analytics': '▥',
                 'Bill Forecast': '₹',
+                'Reports & Export': '⇩',
                 'AI Insights': '✧',
                 'Smart Recommendations': '♧',
               }[item]}</span>
@@ -583,6 +616,29 @@ function HouseholdDashboard() {
               Actual bills may vary due to tariff slabs, fixed charges,
               taxes and other fees.
             </p>
+          </section>
+        )}
+
+        {activeSection === 'Reports & Export' && (
+          <section className="household-panel">
+            <div className="household-panel-heading">
+              <div>
+                <h3>Household Energy Report</h3>
+                <p>Download your current appliance inputs and modeled estimates.</p>
+              </div>
+              <button onClick={exportReport} disabled={appliances.length === 0}>
+                ↓ Download CSV
+              </button>
+            </div>
+
+            <div className="household-analytics-grid">
+              <div><span>Appliance entries</span><strong>{appliances.length}</strong></div>
+              <div><span>Estimated monthly use</span><strong>{monthlyUnits.toFixed(1)} kWh</strong></div>
+              <div><span>Estimated monthly cost</span><strong>₹{estimatedBill.toFixed(2)}</strong></div>
+            </div>
+
+            {appliances.length === 0 && <p>No appliances to export yet. Add an appliance first.</p>}
+            <p className="household-note">The CSV contains demo inputs and estimates, not a utility statement or live meter readings.</p>
           </section>
         )}
 

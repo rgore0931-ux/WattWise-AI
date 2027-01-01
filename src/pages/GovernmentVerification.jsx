@@ -7,9 +7,10 @@ const APPLICATION_KEY = 'ww-government-applications'
 
 function readApplications() {
   try {
-    // Clear applicant data left by an earlier local-only prototype.
-    localStorage.removeItem('ww-government-application')
-    const saved = JSON.parse(localStorage.getItem(APPLICATION_KEY) || '[]')
+    const saved = JSON.parse(
+      localStorage.getItem(APPLICATION_KEY) || '[]'
+    )
+
     return Array.isArray(saved) ? saved : []
   } catch {
     return []
@@ -30,16 +31,21 @@ function GovernmentVerification() {
 
   const [document, setDocument] = useState(null)
   const [message, setMessage] = useState('')
-  const [application, setApplication] = useState(() => readApplications().at(-1) || null)
+  const [application, setApplication] = useState(
+    () => readApplications().at(-1) || null
+  )
 
   useEffect(() => {
-    const syncApplication = (event) => {
-      if (event.key === APPLICATION_KEY) {
-        setApplication(readApplications().at(-1) || null)
-      }
+    const syncApplication = () => {
+      const applications = readApplications()
+      setApplication(applications.at(-1) || null)
     }
+
     window.addEventListener('storage', syncApplication)
-    return () => window.removeEventListener('storage', syncApplication)
+
+    return () => {
+      window.removeEventListener('storage', syncApplication)
+    }
   }, [])
 
   const handleChange = (event) => {
@@ -59,9 +65,13 @@ function GovernmentVerification() {
       return
     }
 
+    const reference = `WW-GOV-${Date.now()
+      .toString(36)
+      .toUpperCase()}`
+
     const submittedApplication = {
-      id: `WW-GOV-${Date.now().toString(36).toUpperCase()}`,
-      reference: `WW-GOV-${Date.now().toString(36).toUpperCase()}`,
+      id: reference,
+      reference,
       status: 'Pending Review',
       submittedAt: new Date().toISOString()
     }
@@ -71,11 +81,15 @@ function GovernmentVerification() {
 
       localStorage.setItem(
         APPLICATION_KEY,
-        JSON.stringify([...existingApplications, submittedApplication])
+        JSON.stringify([
+          ...existingApplications,
+          submittedApplication
+        ])
       )
 
       setApplication(submittedApplication)
       setDocument(null)
+
       setFormData({
         fullName: '',
         department: '',
@@ -85,9 +99,9 @@ function GovernmentVerification() {
         district: ''
       })
 
-      setMessage('Demo receipt created. Only its reference, date and status are visible in the Admin Dashboard; no applicant details or document are shared.')
+      setMessage('Your demo application has been submitted successfully.')
     } catch {
-      setMessage('Could not save the demo receipt in this browser.')
+      setMessage('Could not save the demo application.')
     }
   }
 
@@ -97,8 +111,11 @@ function GovernmentVerification() {
     setDocument(null)
   }
 
+  const isApproved = application?.status === 'Approved'
+
   return (
     <div className="government-verification-page">
+
       <header className="verification-header">
         <div className="verification-brand">
           <span className="brand-icon">⚡</span>
@@ -107,6 +124,7 @@ function GovernmentVerification() {
 
         <button
           className="back-button"
+          type="button"
           onClick={() => navigate('/profiles')}
         >
           ← Back to Profiles
@@ -114,8 +132,12 @@ function GovernmentVerification() {
       </header>
 
       <main className="verification-container">
+
         <section className="verification-intro">
-          <span className="verification-tag">OFFICIAL ACCESS</span>
+
+          <span className="verification-tag">
+            OFFICIAL ACCESS
+          </span>
 
           <h1>
             Government Account
@@ -128,17 +150,19 @@ function GovernmentVerification() {
 
           <div className="security-panel">
             <div className="security-icon">🛡️</div>
+
             <h2>Secure Government Access</h2>
+
             <p>
-              This is a front-end demonstration, not an actual identity
-              verification service.
+              This is a front-end demonstration, not an actual
+              identity verification service.
             </p>
 
             <div className="security-points">
-              <p>✓ No personal details are stored</p>
-              <p>✓ No identity document is uploaded</p>
-              <p>✓ Only demo receipt information is saved</p>
-              <p>✓ No government access is granted</p>
+              <p>✓ Demo application submission</p>
+              <p>✓ Application reference tracking</p>
+              <p>✓ Administrator review simulation</p>
+              <p>✓ Government access requires approval</p>
             </div>
           </div>
 
@@ -146,9 +170,11 @@ function GovernmentVerification() {
             <span>🔒</span>
             Use sample information only. Do not enter real government identifiers.
           </div>
+
         </section>
 
         <section className="verification-form-card">
+
           <div className="form-heading">
             <span>GOVERNMENT REGISTRATION</span>
             <h2>Verification Application</h2>
@@ -156,41 +182,72 @@ function GovernmentVerification() {
           </div>
 
           {application ? (
+
             <section className="verification-receipt" aria-live="polite">
+
               <span className="receipt-icon">✓</span>
-              <p className="receipt-label">LOCAL DEMO RECEIPT</p>
+
+              <p className="receipt-label">
+                LOCAL DEMO RECEIPT
+              </p>
+
               <h3>{application.status}</h3>
+
               <p>
                 Reference: <strong>{application.reference}</strong>
               </p>
+
               <p>
-                Recorded: {new Date(application.submittedAt).toLocaleString()}
-              </p>
-              <p className="receipt-notice">
-                Only this reference, date and status are visible to the
-                Admin Dashboard. Status changes are simulated; no identity
-                verification has occurred and no access is granted.
+                Recorded: {
+                  new Date(application.submittedAt).toLocaleString()
+                }
               </p>
 
+              <p className="receipt-notice">
+                This is a local demonstration. No real identity
+                verification has occurred.
+              </p>
+
+              {isApproved ? (
+                <button
+                  className="verification-submit"
+                  type="button"
+                  onClick={() => navigate('/government-dashboard')}
+                >
+                  Open Government Dashboard →
+                </button>
+              ) : (
+                <p className="verification-message" role="status">
+                  Your application is waiting for administrator approval.
+                  Government Dashboard access is not yet available.
+                </p>
+              )}
+
               <button
-                className="verification-submit"
+                className="verification-submit verification-secondary-submit"
                 type="button"
                 onClick={() => navigate('/admin-dashboard')}
               >
                 Open Demo Admin Dashboard
               </button>
+
               <button
                 className="verification-submit verification-secondary-submit"
                 type="button"
                 onClick={startNewApplication}
               >
-                Start a new demo application
+                Start a New Demo Application
               </button>
+
             </section>
+
           ) : (
+
             <form onSubmit={handleSubmit}>
+
               <div className="verification-field">
                 <label htmlFor="fullName">Full Name *</label>
+
                 <input
                   id="fullName"
                   name="fullName"
@@ -202,7 +259,10 @@ function GovernmentVerification() {
               </div>
 
               <div className="verification-field">
-                <label htmlFor="department">Government Department *</label>
+                <label htmlFor="department">
+                  Government Department *
+                </label>
+
                 <input
                   id="department"
                   name="department"
@@ -215,6 +275,7 @@ function GovernmentVerification() {
 
               <div className="verification-field">
                 <label htmlFor="designation">Designation *</label>
+
                 <input
                   id="designation"
                   name="designation"
@@ -227,6 +288,7 @@ function GovernmentVerification() {
 
               <div className="verification-field">
                 <label htmlFor="email">Official Email Address *</label>
+
                 <input
                   id="email"
                   type="email"
@@ -239,8 +301,10 @@ function GovernmentVerification() {
               </div>
 
               <div className="verification-two-columns">
+
                 <div className="verification-field">
                   <label htmlFor="state">State *</label>
+
                   <input
                     id="state"
                     name="state"
@@ -253,6 +317,7 @@ function GovernmentVerification() {
 
                 <div className="verification-field">
                   <label htmlFor="district">District *</label>
+
                   <input
                     id="district"
                     name="district"
@@ -262,9 +327,11 @@ function GovernmentVerification() {
                     required
                   />
                 </div>
+
               </div>
 
               <div className="verification-field">
+
                 <label htmlFor="governmentDocument">
                   Government ID / Supporting Document *
                 </label>
@@ -272,7 +339,7 @@ function GovernmentVerification() {
                 <input
                   id="governmentDocument"
                   type="file"
-                  accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
+                  accept=".pdf,.jpg,.jpeg,.png"
                   onChange={(event) => {
                     const selectedFile = event.target.files?.[0]
 
@@ -287,14 +354,15 @@ function GovernmentVerification() {
                       'image/png'
                     ]
 
-                    const allowedExtensions = /\.(pdf|jpe?g|png)$/i
+                    const allowedExtensions =
+                      /\.(pdf|jpe?g|png)$/i
 
                     if (
                       !allowedTypes.includes(selectedFile.type) &&
                       !allowedExtensions.test(selectedFile.name)
                     ) {
                       setDocument(null)
-                      setMessage('Upload only a PDF, JPG, or PNG file.')
+                      setMessage('Upload only PDF, JPG or PNG files.')
                       event.target.value = ''
                       return
                     }
@@ -314,7 +382,7 @@ function GovernmentVerification() {
 
                 <small>
                   Accepted: PDF, JPG, PNG. Maximum size: 5 MB.
-                  The file is not uploaded or stored.
+                  This demo does not upload or store the file.
                 </small>
 
                 {document && (
@@ -322,9 +390,13 @@ function GovernmentVerification() {
                     Selected: {document.name}
                   </p>
                 )}
+
               </div>
 
-              <button className="verification-submit" type="submit">
+              <button
+                className="verification-submit"
+                type="submit"
+              >
                 Submit Demo Application →
               </button>
 
@@ -333,14 +405,18 @@ function GovernmentVerification() {
                   {message}
                 </div>
               )}
+
             </form>
+
           )}
 
           <div className="verification-footer">
             <span>WattWise AI</span>
             <span>Understand. Optimize. Save. Sustain.</span>
           </div>
+
         </section>
+
       </main>
     </div>
   )

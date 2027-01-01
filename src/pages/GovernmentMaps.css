@@ -1,0 +1,172 @@
+.gov-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.gov-map-main,
+.gov-map-shell {
+  min-width: 0;
+}
+
+.gov-map-shell {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid #29475b;
+  border-radius: 12px;
+  background: #102a40;
+}
+
+.gov-leaflet-map {
+  width: 100%;
+  height: 420px;
+  background: #102a40;
+  z-index: 0;
+}
+
+.gov-leaflet-map .leaflet-tile {
+  filter: saturate(0.65) brightness(0.78);
+}
+
+.gov-leaflet-map .leaflet-control-zoom a {
+  color: #eef7f5;
+  background: #0b1d35;
+  border-color: #345268;
+}
+
+.gov-leaflet-map .leaflet-control-zoom a:hover {
+  background: #12334a;
+}
+
+.gov-leaflet-map .leaflet-control-attribution {
+  color: #d2dce3;
+  background: rgb(6 19 41 / 82%);
+}
+
+.gov-leaflet-map .leaflet-control-attribution a {
+  color: #55d6a0;
+}
+
+.gov-map-message,
+.gov-map-error {
+  position: absolute;
+  z-index: 500;
+  inset: 12px 12px auto;
+  padding: 12px 14px;
+  border: 1px solid #345268;
+  border-radius: 9px;
+  color: #eef7f5;
+  background: rgb(6 19 41 / 94%);
+  font-size: 12px;
+}
+
+.gov-map-error {
+  border-color: #735d2b;
+  color: #f2dba8;
+}
+
+.gov-map-error p {
+  margin: 6px 0;
+}
+
+.gov-map-error small {
+  color: #a9bdcc;
+}
+
+.gov-map-help {
+  position: absolute;
+  z-index: 400;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  border: 1px solid #345268;
+  border-radius: 7px;
+  color: #d5e2e8;
+  background: rgb(6 19 41 / 90%);
+  font-size: 10px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.gov-map-information {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #1c3a50;
+  border-radius: 12px;
+  background: #08182c;
+}
+
+.gov-map-information h3 {
+  margin: 7px 0 14px;
+  color: #eef7f5;
+  font: 600 17px 'Space Grotesk', sans-serif;
+}
+
+.gov-map-information select {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px;
+  border: 1px solid #345268;
+  border-radius: 8px;
+  color: #eef7f5;
+  background: #102a40;
+}
+
+.gov-map-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 0;
+  border-bottom: 1px solid #203b50;
+}
+
+.gov-map-stat span {
+  color: #8fa6bb;
+  font-size: 10px;
+}
+
+.gov-map-stat strong {
+  color: #55d6a0;
+  font-size: 15px;
+}
+
+.gov-map-data-note {
+  margin-top: 14px;
+  color: #8fa6bb;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 950px) {
+  .gov-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gov-map-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+  }
+
+  .gov-map-information > .gov-eyebrow,
+  .gov-map-information > h3,
+  .gov-map-information > select,
+  .gov-map-data-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .gov-map-shell,
+  .gov-leaflet-map {
+    min-height: 340px;
+    height: 340px;
+  }
+
+  .gov-map-information {
+    display: block;
+  }
+}

@@ -561,6 +561,11 @@
   color: #f2c56c;
 }
 
+.hospital-status.needs_review {
+  background: #49391c;
+  color: #f2c56c;
+}
+
 .hospital-status.invalid,
 .hospital-status.maintenance {
   background: #49252e;
@@ -646,13 +651,16 @@
   color: #70dfae;
 }
 
-.hospital-validation.warning {
+.hospital-validation.warning,
+.hospital-validation.needs_review {
   border-color: #8a6a30;
+  background: #302819;
   color: #f2c56c;
 }
 
 .hospital-validation.invalid {
   border-color: #8b3d4b;
+  background: #321d28;
   color: #ff9ba8;
 }
 
@@ -842,39 +850,266 @@
   cursor: pointer;
 }
 
-.hospital-home-button:hover { border-color: #36c997; color: #55d6a0; }
-.hospital-notice { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; margin:0 0 16px; border:1px solid #286b5a; border-radius:8px; color:#70dfae; background:#10362f; font-size:11px; }
-.hospital-notice button { border:0; color:inherit; background:transparent; font-size:19px; cursor:pointer; }
-.hospital-profile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
-.hospital-profile-grid article { padding:15px; border:1px solid #1d3a55; border-radius:9px; background:#0e2540; }
-.hospital-profile-grid span,.hospital-profile-grid strong { display:block; }
-.hospital-profile-grid span { margin-bottom:7px; color:#91a9c0; font-size:10px; }
-.hospital-profile-grid strong { color:#edf5ff; font-size:12px; overflow-wrap:anywhere; }
-.hospital-management-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:end; gap:12px; padding:15px; margin-bottom:16px; border-radius:9px; background:#102740; }
-.hospital-management-form label { display:flex; flex-direction:column; gap:7px; color:#b9cadb; font-size:11px; }
-.hospital-management-form input,.hospital-management-form select { width:100%; min-width:0; min-height:39px; padding:9px 11px; border:1px solid #29435e; border-radius:8px; outline:none; background:#081a30; color:#edf5ff; font-family:inherit; font-size:12px; }
-.hospital-management-form input:focus,.hospital-management-form select:focus { border-color:#36c997; }
-.hospital-management-list { display:flex; flex-direction:column; gap:9px; }
-.hospital-management-list article { display:flex; align-items:center; gap:12px; padding:13px; border:1px solid #1d3a55; border-radius:9px; background:#0e2540; }
-.hospital-management-symbol { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:9px; background:#123a40; color:#55d6a0; }
-.hospital-management-copy { flex:1; min-width:0; }
-.hospital-management-copy strong,.hospital-management-copy small { display:block; }
-.hospital-management-copy strong { font-size:11px; }
-.hospital-management-copy small { margin-top:4px; color:#91a9c0; font-size:9px; }
-.hospital-insight { padding:13px; margin:12px 0; border-left:3px solid #55d6a0; border-radius:7px; background:#102740; }
-.hospital-insight strong { color:#70dfae; font-size:11px; }
-.hospital-insight p { margin:6px 0 0; color:#b9cadb; font-size:11px; line-height:1.6; }
-.hospital-report-card { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:17px; margin-top:18px; border:1px solid #1d3a55; border-radius:10px; background:#0e2540; }
-.hospital-report-card strong,.hospital-report-card small { display:block; }
-.hospital-report-card strong { font-size:12px; }
-.hospital-report-card p,.hospital-report-card small { color:#91a9c0; font-size:10px; line-height:1.5; }
-.hospital-settings-rate { margin:20px 0; }
-.hospital-reset-button { margin-top:18px; padding:10px 13px; border:1px solid #8b3d4b; border-radius:8px; background:#49252e; color:#ff9ba8; font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; }
+.hospital-home-button:hover {
+  border-color: #36c997;
+  color: #55d6a0;
+}
+
+.hospital-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  margin: 0 0 16px;
+  border: 1px solid #286b5a;
+  border-radius: 8px;
+  color: #70dfae;
+  background: #10362f;
+  font-size: 11px;
+}
+
+.hospital-notice button {
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.hospital-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.hospital-profile-grid article {
+  padding: 15px;
+  border: 1px solid #1d3a55;
+  border-radius: 9px;
+  background: #0e2540;
+}
+
+.hospital-profile-grid span,
+.hospital-profile-grid strong {
+  display: block;
+}
+
+.hospital-profile-grid span {
+  margin-bottom: 7px;
+  color: #91a9c0;
+  font-size: 10px;
+}
+
+.hospital-profile-grid strong {
+  color: #edf5ff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.hospital-management-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 15px;
+  margin-bottom: 16px;
+  border-radius: 9px;
+  background: #102740;
+}
+
+.hospital-management-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #b9cadb;
+  font-size: 11px;
+}
+
+.hospital-management-form input,
+.hospital-management-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 9px 11px;
+  border: 1px solid #29435e;
+  border-radius: 8px;
+  outline: none;
+  background: #081a30;
+  color: #edf5ff;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.hospital-management-form input:focus,
+.hospital-management-form select:focus {
+  border-color: #36c997;
+}
+
+.hospital-management-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hospital-management-list article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #1d3a55;
+  border-radius: 9px;
+  background: #0e2540;
+}
+
+.hospital-management-symbol {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #123a40;
+  color: #55d6a0;
+}
+
+.hospital-management-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hospital-management-copy strong,
+.hospital-management-copy small {
+  display: block;
+}
+
+.hospital-management-copy strong {
+  font-size: 11px;
+}
+
+.hospital-management-copy small {
+  margin-top: 4px;
+  color: #91a9c0;
+  font-size: 9px;
+}
+
+.hospital-insight {
+  padding: 13px;
+  margin: 12px 0;
+  border-left: 3px solid #55d6a0;
+  border-radius: 7px;
+  background: #102740;
+}
+
+.hospital-insight strong {
+  color: #70dfae;
+  font-size: 11px;
+}
+
+.hospital-insight p {
+  margin: 6px 0 0;
+  color: #b9cadb;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.hospital-report-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px;
+  margin-top: 18px;
+  border: 1px solid #1d3a55;
+  border-radius: 10px;
+  background: #0e2540;
+}
+
+.hospital-report-card strong,
+.hospital-report-card small {
+  display: block;
+}
+
+.hospital-report-card strong {
+  font-size: 12px;
+}
+
+.hospital-report-card p,
+.hospital-report-card small {
+  color: #91a9c0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.hospital-settings-rate {
+  margin: 20px 0;
+}
+
+.hospital-reset-button {
+  margin-top: 18px;
+  padding: 10px 13px;
+  border: 1px solid #8b3d4b;
+  border-radius: 8px;
+  background: #49252e;
+  color: #ff9ba8;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
 .hospital-empty {
   padding: 25px !important;
   color: #829bb4 !important;
   text-align: center;
+}
+
+/* WattWise appliance validation styles */
+
+.hospital-validation {
+  margin-top: 17px;
+  padding: 12px 14px;
+  border: 1px solid #31516c;
+  border-radius: 8px;
+  background: #102740;
+  color: #b9cadb;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.hospital-validation.valid {
+  border-color: #286b5a;
+  background: #10362f;
+  color: #70dfae;
+}
+
+.hospital-validation.warning,
+.hospital-validation.needs_review {
+  border-color: #8a6a30;
+  background: #302819;
+  color: #f2c56c;
+}
+
+.hospital-validation.invalid {
+  border-color: #8b3d4b;
+  background: #321d28;
+  color: #ff9ba8;
+}
+
+.hospital-status.valid {
+  background: #183c38;
+  color: #70dfae;
+}
+
+.hospital-status.warning,
+.hospital-status.needs_review {
+  background: #49391c;
+  color: #f2c56c;
+}
+
+.hospital-status.invalid {
+  background: #49252e;
+  color: #ff9ba8;
 }
 
 @media (max-width: 1100px) {
@@ -968,7 +1203,9 @@
     align-items: flex-start;
   }
 
-  .hospital-management-form { grid-template-columns:1fr; }
+  .hospital-management-form {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 430px) {
@@ -1001,6 +1238,21 @@
     flex-direction: column;
   }
 
-  .hospital-profile-grid { grid-template-columns:1fr; }
-  .hospital-report-card { align-items:flex-start; flex-direction:column; }
+  .hospital-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hospital-report-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hospital-form-actions {
+    flex-wrap: wrap;
+  }
+
+  .hospital-tariff-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
