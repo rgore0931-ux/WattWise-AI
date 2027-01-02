@@ -3,6 +3,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
+const connectDB = require("./config/db");
+
 const app = express();
 
 // Middleware
@@ -26,7 +28,13 @@ app.get("/api/health", (req, res) => {
 // Server port
 const PORT = process.env.PORT || 5000;
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`WattWise AI Backend running on port ${PORT}`);
-});
+// Start server after MongoDB connection
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`WattWise AI Backend running on port ${PORT}`);
+  });
+};
+
+startServer();
